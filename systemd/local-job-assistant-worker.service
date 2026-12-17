@@ -1,0 +1,22 @@
+# Background Gmail alert importer. Read-only; never sends email.
+# Edit the same paths as in the web service.
+[Unit]
+Description=Local Job Application Assistant Gmail alert worker
+After=network-online.target local-job-assistant-web.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/YOUR_USER/local-job-assistant
+EnvironmentFile=/home/YOUR_USER/local-job-assistant/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/npm run worker
+Restart=on-failure
+RestartSec=10
+UMask=0077
+# SIGTERM lets the worker finish its current tick and disconnect cleanly.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

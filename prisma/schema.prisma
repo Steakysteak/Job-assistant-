@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model EmailTemplate {
+  id           String   @id @default(cuid())
+  category     String   @unique
+  name         String
+  subject      String
+  body         String
+  isActive     Boolean  @default(true)
+  isConfigured Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  sends        EmailSend[]
+}
+
+model Opportunity {
+  id                        String      @id @default(cuid())
+  source                    String      @default("MANUAL")
+  sourceReference           String?
+  sourceMessageId           String?     @unique
+  sourceThreadId            String?
+  rawText                   String
+  contentHash               String
+  recipientEmail            String?
+  allExtractedEmails        String      @default("[]")
+  jobTitle                  String      @default("")
+  company                   String      @default("")
+  location                  String      @default("")
+  workMode                  String      @default("")
+  experience                String      @default("")
+  technologies              String      @default("[]")
+  category                  String      @default("NEEDS_REVIEW")
+  classificationConfidence  Float       @default(0)
+  classificationExplanation String      @default("")
+  matchedSignals            String      @default("[]")
+  status                    String      @default("PENDING_REVIEW")
+  createdAt                 DateTime    @default(now())
+  updatedAt                 DateTime    @updatedAt
+  sends                     EmailSend[]
+
+  @@index([status, createdAt])
+  @@index([recipientEmail])
+  @@index([category])
+  @@index([contentHash])
+  @@index([source, status])
+}
+
+model EmailSend {
+  id               String        @id @default(cuid())
+  opportunityId    String
+  opportunity      Opportunity   @relation(fields: [opportunityId], references: [id])
+  recipientEmail   String
+  templateId       String
+  template         EmailTemplate @relation(fields: [templateId], references: [id])
+  subjectSnapshot  String
+  bodySnapshot     String
+  status           String        @default("PENDING")
+  gmailMessageId   String?
+  errorCode        String?
+  errorMessageSafe String?
+  sentAt           DateTime?
+  createdAt        DateTime      @default(now())
+
+  @@index([status, createdAt])
+  @@index([recipientEmail])
+  @@index([opportunityId, status])
+}
+
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model IngestionState {
+  id                   String   @id @default(cuid())
+  source               String   @unique
+  lastSuccessfulPollAt DateTime?
+  lastAttemptAt        DateTime?
+  nextPollAt           DateTime?
+  lastErrorSafe        String?
+  isEnabled            Boolean  @default(false)
+  isPaused             Boolean  @default(false)
+  pollIntervalMinutes  Int      @default(5)
+  query                String   @default("label:Job-Leads/To-Process newer_than:30d")
+  updatedAt            DateTime @updatedAt
+}

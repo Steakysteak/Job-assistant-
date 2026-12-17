@@ -1,0 +1,24 @@
+# Web UI + API, production build, bound to 127.0.0.1:3000 only.
+# Replace /home/YOUR_USER/local-job-assistant with your checkout path and
+# /usr/bin/npm with the output of `which npm` (nvm users: an absolute nvm path).
+[Unit]
+Description=Local Job Application Assistant web application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/YOUR_USER/local-job-assistant
+EnvironmentFile=/home/YOUR_USER/local-job-assistant/.env
+Environment=NODE_ENV=production
+Environment=PORT=3000
+# Applies pending migrations and idempotent seed data before every start.
+ExecStartPre=/usr/bin/npm run setup
+ExecStart=/usr/bin/npm run start
+Restart=on-failure
+RestartSec=5
+UMask=0077
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target
