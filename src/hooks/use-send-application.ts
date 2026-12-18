@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Feedback } from "@/components/ui/feedback-notice";
 import { sendApplication } from "@/lib/api-client/opportunities-api";
+import { dashboardAfterSendUrl } from "@/lib/routes";
 import type { EmailTemplate } from "@/types/api";
 
 type SendDependencies = {
@@ -19,8 +21,10 @@ type SendDependencies = {
 /**
  * Confirmation dialog state and the send call. The exact subject/body shown in
  * the preview go with the request, so the server refuses if the template changed.
+ * A confirmed send returns to the dashboard's empty paste box for the next post.
  */
 export function useSendApplication({ opportunityId, recipientEmail, template, saveDraft, onFinished, setFeedback }: SendDependencies) {
+  const router = useRouter();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [similarDuplicateWarning, setSimilarDuplicateWarning] = useState("");
@@ -54,6 +58,10 @@ export function useSendApplication({ opportunityId, recipientEmail, template, sa
     if (!result.ok && typeof result.body.warning === "string") {
       setSimilarDuplicateWarning(result.body.warning);
       setExistingOpportunityId(String(result.body.existingOpportunityId ?? ""));
+      return;
+    }
+    if (result.ok && result.data.status === "SENT") {
+      router.push(dashboardAfterSendUrl(recipientEmail));
       return;
     }
     setIsConfirmOpen(false);

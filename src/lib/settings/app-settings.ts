@@ -1,4 +1,5 @@
 import { prisma } from "../db";
+import { UNLIMITED_DAILY_SENDS } from "../sending/send-limits";
 
 /** Keys stored in the `AppSetting` key/value table. */
 export const SETTING_KEYS = {
@@ -10,7 +11,7 @@ export const SETTING_KEYS = {
 /** Safety limits on outgoing mail, independent of Gmail's own quotas. */
 export type SendLimits = { dailySendCap: number; sendCooldownSeconds: number };
 
-export const DEFAULT_SEND_LIMITS: SendLimits = { dailySendCap: 15, sendCooldownSeconds: 30 };
+export const DEFAULT_SEND_LIMITS: SendLimits = { dailySendCap: UNLIMITED_DAILY_SENDS, sendCooldownSeconds: 0 };
 
 /** Reads the send limits, using defaults for missing or corrupt values. */
 export async function readSendLimits(): Promise<SendLimits> {

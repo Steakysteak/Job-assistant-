@@ -71,6 +71,14 @@ export type AppSettings = {
   pollIntervalMinutes: number;
 };
 
+/** The resume PDF attached to every application, from `RESUME_PATH`. */
+export type ResumeStatus = {
+  isConfigured: boolean;
+  fileName: string | null;
+  sizeBytes: number | null;
+  problem: string | null;
+};
+
 export type GmailStatus = {
   isOAuthConfigured: boolean;
   connected: boolean;

@@ -3,6 +3,7 @@
 import { Activity } from "lucide-react";
 import { GmailConnectionCard } from "@/components/settings/gmail-connection-card";
 import { LocalDataCard } from "@/components/settings/local-data-card";
+import { ResumeAttachmentCard } from "@/components/settings/resume-attachment-card";
 import { SendAndIntakeForm } from "@/components/settings/send-and-intake-form";
 import { TemplateEditor } from "@/components/settings/template-editor";
 import { FeedbackNotice } from "@/components/ui/feedback-notice";
@@ -11,7 +12,7 @@ import { SurfaceSection } from "@/components/ui/surface-section";
 import { WorkerStatusPanel } from "@/components/worker/worker-status-panel";
 import { useConnectionStatus } from "@/hooks/use-connection-status";
 
-/** Settings: templates, limits, Gmail intake, Gmail connection, worker and local data. */
+/** Settings: templates, limits, Gmail intake, resume attachment, Gmail connection, worker and local data. */
 export default function SettingsPage() {
   const connection = useConnectionStatus();
   return (
@@ -24,6 +25,7 @@ export default function SettingsPage() {
           <SendAndIntakeForm onSaved={() => void connection.reload()} />
         </div>
         <aside>
+          <ResumeAttachmentCard />
           <GmailConnectionCard gmail={connection.gmail} isBusy={connection.isBusy} onConnect={() => void connection.connect()} onDisconnect={() => void connection.disconnect()} />
           <SurfaceSection className="setting-section" title="Worker status" description="Separate process: npm run worker" aside={<Activity size={17} color="#176f50" />}>
             <div className="surface-body">

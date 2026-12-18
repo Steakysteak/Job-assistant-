@@ -13,7 +13,7 @@ import { buildSendLimitWrites, readSendLimits } from "./app-settings";
  * either a dedicated label, or a sender plus subject filter.
  */
 export const settingsInputSchema = z.object({
-  dailySendCap: z.number().int().min(1).max(100),
+  dailySendCap: z.number().int().min(0).max(10000),
   sendCooldownSeconds: z.number().int().min(0).max(3600),
   ingestionEnabled: z.boolean(),
   query: z.string().trim().min(8).max(300).refine(

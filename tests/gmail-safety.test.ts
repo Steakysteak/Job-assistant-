@@ -5,6 +5,7 @@ import { GmailConnectionError } from "../src/lib/gmail/oauth";
 import { classifySendFailure } from "../src/lib/gmail/send-error";
 import { isTrustedLocalMutation } from "../src/lib/security/local-request";
 import { findUnresolvedPlaceholders, isTemplateConfigured } from "../src/lib/templates/placeholders";
+import { splitBoldSegments, stripBoldMarkers } from "../src/lib/templates/rich-text";
 
 describe("MIME construction", () => {
   it("rejects recipient and subject header injection", () => {
@@ -20,6 +21,35 @@ describe("MIME construction", () => {
     expect(decoded).toContain("To: person@example.com\r\nSubject: Application\r\nMIME-Version: 1.0");
     expect(decoded).toContain("Content-Type: text/plain; charset=UTF-8");
     expect(decoded.endsWith("\r\n\r\nHello\r\nExact body")).toBe(true);
+  });
+
+  it("adds the resume as a base64 attachment after the unchanged text body", () => {
+    const attachment = { fileName: "Candidate_Resume.pdf", contentType: "application/pdf", content: Buffer.from("%PDF-1.4 resume") };
+    const decoded = Buffer.from(buildRawMessage("person@example.com", "Application", "Hello\nBody", attachment), "base64url").toString("utf8");
+    expect(decoded).toMatch(/Content-Type: multipart\/mixed; boundary="job-assistant-[\w-]+"/);
+    expect(decoded).toContain("Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\nHello\r\nBody\r\n--");
+    expect(decoded).toContain('Content-Disposition: attachment; filename="Candidate_Resume.pdf"');
+    expect(decoded).toContain(Buffer.from("%PDF-1.4 resume").toString("base64"));
+    expect(decoded.trimEnd()).toMatch(/--job-assistant-[\w-]+--$/);
+  });
+
+  it("sends **bold** as HTML with a plain-text twin that has no markers", () => {
+    const decoded = Buffer.from(buildRawMessage("a@example.com", "Application", "Notice: **Immediate joiner**\nSee https://github.com/x."), "base64url").toString("utf8");
+    expect(decoded).toMatch(/Content-Type: multipart\/alternative; boundary="job-assistant-[\w-]+"/);
+    expect(decoded).toContain("Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\nNotice: Immediate joiner\r\n");
+    expect(decoded).toContain("<strong>Immediate joiner</strong>");
+    expect(decoded).toContain('<a href="https://github.com/x">https://github.com/x</a>.');
+  });
+
+  it("escapes HTML in the body so template text cannot inject markup", () => {
+    const decoded = Buffer.from(buildRawMessage("a@example.com", "Application", "**<b>x</b>** & <script>"), "base64url").toString("utf8");
+    expect(decoded).toContain("<strong>&lt;b&gt;x&lt;/b&gt;</strong> &amp; &lt;script&gt;");
+    expect(decoded.slice(decoded.indexOf("text/html"))).not.toContain("<script>");
+  });
+
+  it("refuses attachment names that could break the MIME headers", () => {
+    const attachment = { fileName: 'cv".pdf\r\nBcc: x@example.com', contentType: "application/pdf", content: Buffer.from("x") };
+    expect(() => buildRawMessage("person@example.com", "Application", "Body", attachment)).toThrow();
   });
 
   it("encodes non-ASCII subjects as RFC 2047 words", () => {
@@ -74,5 +104,13 @@ describe("local request guard", () => {
     expect(isTrustedLocalMutation(new Request(local, { headers: { origin: "https://attacker.example" } }))).toBe(false);
     expect(isTrustedLocalMutation(new Request("http://rebind.attacker.example:3000/api/settings"))).toBe(false);
     expect(isTrustedLocalMutation(new Request(local, { headers: { origin: "http://127.0.0.1:3000" } }))).toBe(true);
+  });
+});
+
+describe("template bold markers", () => {
+  it("splits bold runs and leaves unmatched asterisks as plain text", () => {
+    expect(splitBoldSegments("a **b** c")).toEqual([{ text: "a ", isBold: false }, { text: "b", isBold: true }, { text: " c", isBold: false }]);
+    expect(stripBoldMarkers("Notice: **Immediate joiner**")).toBe("Notice: Immediate joiner");
+    expect(splitBoldSegments("only ** one marker")).toEqual([{ text: "only ** one marker", isBold: false }]);
   });
 });

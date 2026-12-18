@@ -16,6 +16,12 @@ export function formatRelativeTime(value: string | null | undefined, now = Date.
   return minutes > 0 ? `in ${minutes} min` : `${Math.abs(minutes)} min ago`;
 }
 
+/** "92 KB" / "1.4 MB" style size for attachments. */
+export function formatFileSize(bytes: number): string {
+  const kilobytes = bytes / 1024;
+  return kilobytes < 1024 ? `${Math.max(1, Math.round(kilobytes))} KB` : `${(kilobytes / 1024).toFixed(1)} MB`;
+}
+
 /** Title line for an opportunity row, with fallbacks for missing fields. */
 export function describeOpportunity(item: { jobTitle: string; company: string; recipientEmail?: string | null }) {
   return {

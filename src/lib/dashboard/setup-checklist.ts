@@ -48,7 +48,7 @@ export function buildSetupChecklist({ gmail, worker, templates }: ChecklistInput
     },
     {
       key: "templates",
-      label: "Finish your three email templates",
+      label: "Finish your email templates",
       detail: unconfigured.length ? `Still has placeholders: ${unconfigured.join(", ")}.` : "All templates are ready to send.",
       isDone: unconfigured.length === 0,
       actionHref: "/settings#templates",

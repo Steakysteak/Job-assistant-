@@ -7,6 +7,7 @@ const BADGE_TONES: Record<string, string> = {
   FRONTEND: "badge-blue",
   BACKEND: "badge-blue",
   FULL_STACK: "badge-blue",
+  GENAI: "badge-blue",
   NEEDS_REVIEW: "badge-amber",
   PENDING_REVIEW: "badge-amber",
   PENDING: "badge-amber",

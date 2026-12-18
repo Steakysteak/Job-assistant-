@@ -12,7 +12,7 @@ export function SendAndIntakeForm({ onSaved }: { onSaved: () => void }) {
     <SurfaceSection id="intake" className="setting-section" title="Send limits and alert intake" description="The worker only reads mail. It never sends or changes messages." aside={<ShieldCheck size={18} color="#176f50" />}>
       <form className="surface-body" onSubmit={(event) => { event.preventDefault(); void save(); }}>
         <div className="form-grid">
-          <NumberField id="daily-cap" label="Daily send cap" min={1} max={100} value={settings.dailySendCap} onChange={(value) => updateSetting("dailySendCap", value)} />
+          <NumberField id="daily-cap" label="Daily send cap (0 = unlimited)" min={0} max={10000} value={settings.dailySendCap} onChange={(value) => updateSetting("dailySendCap", value)} />
           <NumberField id="cooldown" label="Cooldown between sends (seconds)" min={0} max={3600} value={settings.sendCooldownSeconds} onChange={(value) => updateSetting("sendCooldownSeconds", value)} />
           <div className="form-field full">
             <label className="check-row"><input type="checkbox" checked={settings.ingestionEnabled} onChange={(event) => updateSetting("ingestionEnabled", event.target.checked)} />Import job-alert emails from Gmail (read-only)</label>

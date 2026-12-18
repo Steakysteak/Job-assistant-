@@ -16,6 +16,7 @@ const DEFAULT_TEMPLATES = [
   { category: "FRONTEND", name: "Frontend application" },
   { category: "FULL_STACK", name: "Full Stack application" },
   { category: "BACKEND", name: "Backend application" },
+  { category: "GENAI", name: "GenAI application" },
 ];
 
 async function seedTemplates(): Promise<void> {

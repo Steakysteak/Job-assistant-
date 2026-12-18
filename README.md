@@ -2,7 +2,7 @@
 
 A private, local-first tool that turns hiring posts into reviewed job applications sent from **your own Gmail**.
 
-Paste a post (or let the worker import LinkedIn job-alert emails from a Gmail label). The app pulls out the recipient email, role, company, location, work mode, experience and tech stack, and classifies the role as **Frontend / Full Stack / Backend**. It then shows the matching template **exactly as you saved it**. Nothing is sent until you press *Send* and confirm.
+Paste a post (or let the worker import LinkedIn job-alert emails from a Gmail label). The app pulls out the recipient email, role, company, location, work mode, experience and tech stack, and classifies the role as **Frontend / Full Stack / Backend / GenAI**. It then shows the matching template **exactly as you saved it**. Nothing is sent until you press *Send* and confirm.
 
 - **No LLM or paid API:** deterministic local rules only.
 - **No LinkedIn scraping:** only manual paste or your own mailbox (read-only).
@@ -27,7 +27,7 @@ The dashboard opens with a **Finish setup** checklist that links to each step:
 
 1. **Google OAuth values in `.env`**: follow [docs/GMAIL_SETUP.md](docs/GMAIL_SETUP.md) (about 10 minutes, free), then restart.
 2. **Connect Gmail**: Settings → *Connect Gmail*.
-3. **Write your three templates**: Settings → templates. Replace `{{REPLACE_ME}}`, `[YOUR NAME]` and `[ADD RESUME LINK]`. Send stays disabled while any remain.
+3. **Write your four templates**: Settings → templates. Replace `{{REPLACE_ME}}`, `[YOUR NAME]` and `[ADD RESUME LINK]`. Send stays disabled while any remain.
 4. *(Optional)* **Alert import**: enable it in Settings, reconnect Gmail, run `npm run worker`.
 
 You can paste and analyze posts immediately. Only sending needs steps 1–3.

@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -67,6 +70,7 @@ async function send(overrides: Record<string, unknown> = {}, origin?: string) {
 describe("sending an application with mocked Gmail", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    delete process.env.RESUME_PATH;
     mocks.opportunityFindUnique.mockResolvedValue(opportunity);
     mocks.templateFindUnique.mockResolvedValue(template);
     mocks.sendFindMany.mockResolvedValue([]);
@@ -85,8 +89,26 @@ describe("sending an application with mocked Gmail", () => {
     const result = await send();
     expect(result).toEqual({ status: 200, body: { status: "SENT", gmailMessageId: "gmail-message-123" } });
     expect(mocks.sendCreate).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "PENDING", subjectSnapshot: template.subject, bodySnapshot: template.body }) }));
-    expect(mocks.sendGmailMessage).toHaveBeenCalledWith("recruiter@example.com", template.subject, template.body);
+    expect(mocks.sendGmailMessage).toHaveBeenCalledWith("recruiter@example.com", template.subject, template.body, null);
     expect(mocks.sendUpdate).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ status: "SENT", gmailMessageId: "gmail-message-123" }) }));
+  });
+
+  it("attaches the resume PDF named by RESUME_PATH", async () => {
+    const resumePath = join(mkdtempSync(join(tmpdir(), "resume-")), "Candidate_Resume.pdf");
+    writeFileSync(resumePath, "%PDF-1.4 test");
+    process.env.RESUME_PATH = resumePath;
+    expect((await send()).status).toBe(200);
+    expect(mocks.sendGmailMessage).toHaveBeenCalledWith("recruiter@example.com", template.subject, template.body,
+      expect.objectContaining({ fileName: "Candidate_Resume.pdf", contentType: "application/pdf" }));
+  });
+
+  it("refuses to send without the resume when RESUME_PATH points to a missing file", async () => {
+    process.env.RESUME_PATH = join(tmpdir(), "does-not-exist", "Resume.pdf");
+    const result = await send();
+    expect(result.status).toBe(400);
+    expect(result.body.error).toMatch(/Resume file not found/);
+    expect(mocks.sendCreate).not.toHaveBeenCalled();
+    expect(mocks.sendGmailMessage).not.toHaveBeenCalled();
   });
 
   it("requires the explicit confirmation flag", async () => {

@@ -26,7 +26,7 @@ Then follow the **Finish setup** checklist on the dashboard:
 
 1. Add Google OAuth values to `.env` and restart.
 2. Connect Gmail.
-3. Replace the placeholders in all three templates (Settings → templates).
+3. Replace the placeholders in all four templates (Settings → templates).
 4. Optional: turn on alert import and start the worker.
 
 ## Daily use (production mode)

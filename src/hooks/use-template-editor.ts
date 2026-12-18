@@ -5,7 +5,7 @@ import type { Feedback } from "@/components/ui/feedback-notice";
 import { fetchTemplates, saveTemplate } from "@/lib/api-client/settings-api";
 import type { EmailTemplate } from "@/types/api";
 
-/** Loads the three templates, tracks the selected tab and saves edits. */
+/** Loads the templates, tracks the selected tab and saves edits. */
 export function useTemplateEditor() {
   const [templates, setTemplates] = useState<EmailTemplate[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("FRONTEND");

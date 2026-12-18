@@ -10,7 +10,7 @@ import { PageHeading } from "@/components/ui/page-heading";
 import { useDashboard } from "@/hooks/use-dashboard";
 
 /**
- * Dashboard: setup progress, status counters, the action queue, a paste box
+ * Dashboard: the paste box first (the fast path), then setup progress, status counters, the action queue
  * and system health. It refreshes itself every 30 seconds.
  */
 export default function DashboardPage() {
@@ -24,6 +24,7 @@ export default function DashboardPage() {
         description="Everything waiting on you, and what the app is doing in the background."
         actions={<button className="button button-secondary" type="button" onClick={() => void reload()}><RefreshCw />Refresh</button>}
       />
+      <AnalyzePostForm />
       {loadError && <div className="notice notice-error" role="alert">{loadError}</div>}
       {isLoading && !overview && <div className="loading">Loading your local records…</div>}
       {overview && (
@@ -33,7 +34,6 @@ export default function DashboardPage() {
           <div className="dashboard-grid">
             <div className="stack">
               <ActionQueue queue={overview.actionQueue} onChanged={reload} />
-              <AnalyzePostForm />
             </div>
             <aside className="stack">
               <SystemStatusCard overview={overview} onChanged={reload} />

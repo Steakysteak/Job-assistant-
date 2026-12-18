@@ -4,7 +4,7 @@
  * How scoring works (see `classify-role.ts`):
  * - An explicit role title for a category (e.g. "Frontend Engineer") adds `titleWeight`.
  * - A named full-stack acronym (MERN/MEAN/MEVN) adds `stackTitleWeight` to FULL_STACK.
- * - Each detected frontend/backend technology adds `technologyWeight` to that category.
+ * - Each detected frontend/backend/AI technology adds `technologyWeight` to that category.
  * - Detecting both frontend and backend technologies adds `stackCombinationWeight`
  *   to FULL_STACK as supporting evidence only. It never decides on its own,
  *   because the review margin forces NEEDS_REVIEW when scores are close.
@@ -32,7 +32,7 @@ export const CLASSIFICATION_WEIGHTS = {
 } as const;
 
 /** Technology buckets. `tooling` is shown to the user but never scored. */
-export type TechnologyGroup = "frontend" | "backend" | "tooling";
+export type TechnologyGroup = "frontend" | "backend" | "ai" | "tooling";
 
 export type TechnologyRule = {
   /** Display label stored on the opportunity. */
@@ -78,6 +78,18 @@ export const TECHNOLOGY_RULES: readonly TechnologyRule[] = [
   { label: "Microservices", group: "backend", patterns: [/\bmicro-?services?\b/i] },
   { label: "Databases", group: "backend", patterns: [/\bdatabases?\b/i] },
 
+  { label: "Generative AI", group: "ai", patterns: [/\bgen[\s-]?ai\b/i, /\bgenerative\s+ai\b/i] },
+  { label: "LLMs", group: "ai", patterns: [/\bllms?\b/i, /\blarge\s+language\s+models?\b/i] },
+  { label: "OpenAI", group: "ai", patterns: [/\bopen\s?ai\b/i, /\bgpt-?\d/i] },
+  { label: "LangChain", group: "ai", patterns: [/\blang\s?chain\b/i, /\blang\s?graph\b/i] },
+  // Case-sensitive "RAG" so the English word "rag" never matches.
+  { label: "RAG", group: "ai", patterns: [/\bRAG\b/, /\bretrieval[\s-]augmented\b/i] },
+  { label: "Vector databases", group: "ai", patterns: [/\bvector\s+(?:db|database|search|store)s?\b/i, /\bpinecone\b/i, /\bpgvector\b/i] },
+  { label: "Prompt engineering", group: "ai", patterns: [/\bprompt\s+engineering\b/i] },
+  { label: "AI agents", group: "ai", patterns: [/\bai\s+agents?\b/i, /\bagentic\b/i] },
+  { label: "AWS Bedrock", group: "ai", patterns: [/\bbedrock\b/i] },
+  { label: "Hugging Face", group: "ai", patterns: [/\bhugging\s?face\b/i] },
+
   { label: "Docker", group: "tooling", patterns: [/\bdocker\b/i] },
   { label: "Kubernetes", group: "tooling", patterns: [/\bkubernetes\b/i, /\bk8s\b/i] },
   { label: "AWS", group: "tooling", patterns: [/\baws\b/i] },
@@ -112,6 +124,17 @@ export const ROLE_TITLE_PATTERNS: Record<SendableCategory, RegExp[]> = {
     new RegExp(String.raw`\bback[\s-]?end\s+${ROLE_NOUN}\b`, "i"),
     new RegExp(String.raw`\b(?:api|node(?:\.?js)?|java|python|golang|django|spring\s*boot)\s+(?:back[\s-]?end\s+)?${ROLE_NOUN}\b`, "i"),
   ],
+  GENAI: [
+    new RegExp(String.raw`\b(?:gen[\s-]?ai|generative\s+ai|ai(?:\s*\/\s*ml)?|llm|machine\s+learning)\s+${ROLE_NOUN}\b`, "i"),
+    /\bprompt\s+engineer\b/i,
+  ],
+};
+
+/** The technology group whose mentions score each single-discipline category. */
+export const CATEGORY_SKILL_GROUPS: Record<Exclude<SendableCategory, "FULL_STACK">, TechnologyGroup> = {
+  FRONTEND: "frontend",
+  BACKEND: "backend",
+  GENAI: "ai",
 };
 
 /** Human wording used in explanations. */
@@ -119,4 +142,5 @@ export const CATEGORY_DISPLAY_NAMES: Record<SendableCategory, string> = {
   FRONTEND: "frontend",
   FULL_STACK: "full-stack",
   BACKEND: "backend",
+  GENAI: "GenAI",
 };

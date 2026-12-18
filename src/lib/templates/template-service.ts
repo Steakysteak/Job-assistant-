@@ -13,7 +13,7 @@ export const templateInputSchema = z.object({
 });
 export type TemplateInput = z.infer<typeof templateInputSchema>;
 
-/** The three templates in fixed category order, each with its live placeholder status. */
+/** The templates in fixed category order, each with its live placeholder status. */
 export async function listTemplates() {
   const templates = await prisma.emailTemplate.findMany();
   return templates

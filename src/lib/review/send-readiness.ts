@@ -1,4 +1,4 @@
-import type { EmailTemplate, GmailStatus, OpportunityDetail, ReviewDraft } from "@/types/api";
+import type { EmailTemplate, GmailStatus, OpportunityDetail, ResumeStatus, ReviewDraft } from "@/types/api";
 
 /** Inputs the review page has when deciding whether Send may be enabled. */
 export type ReadinessInput = {
@@ -6,6 +6,7 @@ export type ReadinessInput = {
   draft: ReviewDraft;
   template: EmailTemplate | undefined;
   gmail: GmailStatus | null;
+  resume: ResumeStatus | null;
 };
 
 /**
@@ -13,18 +14,19 @@ export type ReadinessInput = {
  * An empty list means the user may open the confirmation dialog. The server
  * re-checks all of this, so this list only explains the UI state.
  */
-export function listSendBlockers({ opportunity, draft, template, gmail }: ReadinessInput): string[] {
+export function listSendBlockers({ opportunity, draft, template, gmail, resume }: ReadinessInput): string[] {
   const blockers: string[] = [];
   if (opportunity.status === "SENT") blockers.push("This application has already been sent.");
   if (opportunity.status === "IGNORED") blockers.push("This opportunity is ignored. Restore it first.");
   if (hasUnresolvedSend(opportunity)) blockers.push("A previous send is uncertain. Record whether it was sent (below).");
   if (opportunity.allExtractedEmails.length === 0) blockers.push("No email address was found in the post. The app never guesses one.");
   else if (!draft.recipientEmail) blockers.push("Choose one recipient.");
-  if (draft.category === "NEEDS_REVIEW") blockers.push("Choose a category (Frontend, Full Stack or Backend).");
+  if (draft.category === "NEEDS_REVIEW") blockers.push("Choose a category (Frontend, Full Stack, Backend or GenAI).");
   if (!template) blockers.push("No template exists for this category.");
   else if (!template.isActive) blockers.push("This template is turned off in Settings.");
   else if (!template.configured) blockers.push(`Template still contains placeholders: ${template.unresolvedPlaceholders.join(", ")}.`);
   if (!gmail?.connected) blockers.push("Connect Gmail in Settings.");
+  if (resume?.problem) blockers.push(`Resume attachment: ${resume.problem}`);
   return blockers;
 }
 

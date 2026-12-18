@@ -5,7 +5,7 @@ import { TextField } from "@/components/ui/text-field";
 import { useTemplateEditor } from "@/hooks/use-template-editor";
 import { formatEnumLabel, SENDABLE_CATEGORIES } from "@/lib/domain/enums";
 
-/** Tabbed editor for the three category templates. Text is saved and sent exactly as typed. */
+/** Tabbed editor for the category templates. Text is saved and sent exactly as typed. */
 export function TemplateEditor() {
   const editor = useTemplateEditor();
   const template = editor.currentTemplate;
@@ -34,7 +34,7 @@ export function TemplateEditor() {
             </div>
             <div className="form-field full">
               <label className="check-row"><input type="checkbox" checked={template.isActive} onChange={(event) => editor.updateCurrent("isActive", event.target.checked)} />Template active</label>
-              <p className="field-help">Replace {"{{REPLACE_ME}}"}, [YOUR NAME] and [ADD RESUME LINK] with your own text. They are never filled in automatically, and Send stays disabled while any remain.</p>
+              <p className="field-help">Replace {"{{REPLACE_ME}}"}, [YOUR NAME] and [ADD RESUME LINK] with your own text. They are never filled in automatically, and Send stays disabled while any remain. Wrap text in **double asterisks** to send it in bold.</p>
             </div>
           </div>
           <div className="button-row">

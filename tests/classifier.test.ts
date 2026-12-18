@@ -16,6 +16,16 @@ describe("role classification", () => {
     expect(classifyRole("React, CSS and TypeScript", "Frontend Engineer").category).toBe("FRONTEND");
   });
 
+  it("classifies GenAI roles from titles and AI skills", () => {
+    expect(classifyRole("Hiring a GenAI Engineer: LLMs, LangChain, RAG and Python").category).toBe("GENAI");
+    expect(classifyRole("AI Engineer needed to build agentic workflows with OpenAI and vector databases").category).toBe("GENAI");
+    expect(classifyRole("Experience with LLMs, RAG, LangChain and prompt engineering").category).toBe("GENAI");
+  });
+
+  it("does not treat the English word 'rag' as RAG", () => {
+    expect(classifyRole("Wipe the desk with a rag").matchedSignals).toEqual([]);
+  });
+
   it("classifies an explicit full stack title", () => {
     expect(classifyRole("Full Stack Developer needed. Angular + Java.").category).toBe("FULL_STACK");
   });

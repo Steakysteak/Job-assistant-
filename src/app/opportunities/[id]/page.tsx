@@ -66,6 +66,7 @@ export default function OpportunityReviewPage() {
             templates={review.categoryTemplates}
             currentTemplate={review.currentTemplate}
             recipientEmail={draft.recipientEmail}
+            resume={review.resume}
             sendBlockers={review.sendBlockers}
             onSelectTemplate={review.selectTemplate}
             onSend={sending.openConfirmation}
@@ -85,6 +86,7 @@ export default function OpportunityReviewPage() {
         <SendConfirmationDialog
           recipientEmail={draft.recipientEmail}
           template={review.currentTemplate}
+          resume={review.resume}
           isSending={sending.isSending}
           similarDuplicateWarning={sending.similarDuplicateWarning}
           allowSimilarDuplicate={sending.allowSimilarDuplicate}

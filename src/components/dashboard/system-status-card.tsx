@@ -8,10 +8,19 @@ import { WorkerStatusPanel } from "@/components/worker/worker-status-panel";
 import { useActionRunner } from "@/hooks/use-action-runner";
 import { setWorkerPaused } from "@/lib/api-client/settings-api";
 import { formatDateTime } from "@/lib/format";
+import { hasDailySendCap } from "@/lib/sending/send-limits";
 import type { DashboardOverview } from "@/types/api";
 
-/** Today's sends against the daily cap, as a bar. */
+/** Today's sends against the daily cap, as a bar; just a count when there is no cap. */
 function SendBudgetMeter({ budget }: { budget: DashboardOverview["sendBudget"] }) {
+  if (!hasDailySendCap(budget)) {
+    return (
+      <div className="budget">
+        <div className="meta-row"><span>Sent today</span><strong>{budget.sentToday} (no daily limit)</strong></div>
+        <p className="field-help">Last send {formatDateTime(budget.lastSentAt, "never")}</p>
+      </div>
+    );
+  }
   const usedPercent = Math.min(100, Math.round((budget.sentToday / Math.max(1, budget.dailySendCap)) * 100));
   const remaining = Math.max(0, budget.dailySendCap - budget.sentToday);
   return (

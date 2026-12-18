@@ -1,5 +1,6 @@
 import {
   CATEGORY_DISPLAY_NAMES,
+  CATEGORY_SKILL_GROUPS,
   CLASSIFICATION_WEIGHTS,
   FULL_STACK_ACRONYMS,
   ROLE_TITLE_PATTERNS,
@@ -25,7 +26,7 @@ type CategoryScore = { category: SendableCategory; score: number; signals: strin
 type PostEvidence = { text: string; technologies: DetectedTechnology[] };
 
 /**
- * Classifies a post into FRONTEND / FULL_STACK / BACKEND, or NEEDS_REVIEW
+ * Classifies a post into FRONTEND / FULL_STACK / BACKEND / GENAI, or NEEDS_REVIEW
  * when evidence is missing or too close to call. Deterministic and offline.
  */
 export function classifyRole(text: string, jobTitle = ""): Classification {
@@ -66,10 +67,9 @@ function scoreExplicitTitle(category: SendableCategory, text: string) {
     : { score: 0, signals: [] };
 }
 
-/** Frontend/backend skill mentions, one point each. */
+/** Skill mentions from the category's own technology group, one point each. */
 function scoreSkills(category: Exclude<SendableCategory, "FULL_STACK">, technologies: DetectedTechnology[]) {
-  const group = category === "FRONTEND" ? "frontend" : "backend";
-  const labels = technologyLabelsInGroup(technologies, group);
+  const labels = technologyLabelsInGroup(technologies, CATEGORY_SKILL_GROUPS[category]);
   return {
     score: labels.length * CLASSIFICATION_WEIGHTS.technologyWeight,
     signals: labels.map((label) => `skill: ${label}`),

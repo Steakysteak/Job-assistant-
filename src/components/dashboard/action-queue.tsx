@@ -14,7 +14,7 @@ import { UncertainSendRow } from "./uncertain-send-row";
 /** Opportunity groups in priority order, with the button text each one needs. */
 const OPPORTUNITY_GROUPS = [
   { key: "readyToSend", title: "Ready to send", hint: "Reviewed and complete. Open, check the preview and send.", actionLabel: "Review & send" },
-  { key: "needsCategory", title: "Choose a category", hint: "The classifier was unsure. Pick Frontend, Full Stack or Backend.", actionLabel: "Choose" },
+  { key: "needsCategory", title: "Choose a category", hint: "The classifier was unsure. Pick Frontend, Full Stack, Backend or GenAI.", actionLabel: "Choose" },
   { key: "pendingReview", title: "Review details", hint: "Confirm the recipient and extracted fields.", actionLabel: "Review" },
   { key: "failed", title: "Failed sends", hint: "Gmail refused these. Fix the cause shown on the page and retry.", actionLabel: "Retry" },
 ] as const;

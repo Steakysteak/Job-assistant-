@@ -1,9 +1,10 @@
 import type { EmailTemplate, Opportunity } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../db";
-import { validateMailHeaders } from "../gmail/mime";
+import { validateMailHeaders, type MailAttachment } from "../gmail/mime";
 import { sendGmailMessage } from "../gmail/send";
 import { classifySendFailure } from "../gmail/send-error";
+import { loadResumeAttachment, ResumeAttachmentError } from "../resume/resume-attachment";
 import { readSendLimits } from "../settings/app-settings";
 import { findPriorApplication } from "./duplicate-check";
 import { findRateLimitViolation } from "./send-limits";
@@ -36,7 +37,7 @@ type SendContext = { opportunity: Opportunity; template: EmailTemplate | null };
 
 /**
  * Sends one reviewed application through Gmail after every safety check passes:
- * preconditions → duplicates → rate limits → atomic claim → Gmail → record outcome.
+ * preconditions → duplicates → rate limits → resume attachment → atomic claim → Gmail → record outcome.
  */
 export async function sendApplication(opportunityId: string, request: SendRequest): Promise<SendResult> {
   const context = await loadSendContext(opportunityId, request.templateId);
@@ -46,12 +47,14 @@ export async function sendApplication(opportunityId: string, request: SendReques
     ?? await findDuplicateRefusal(context.opportunity, request)
     ?? await findRateLimitRefusal();
   if (refusal) return refusal;
+  const resume = await loadAttachmentOrRefusal();
+  if ("refusal" in resume) return resume.refusal;
 
   // Preconditions guarantee the template exists from here on.
   const template = context.template!;
   try {
     const attempt = await claimSendAttempt(opportunityId, request.recipientEmail, template);
-    return await deliverAndRecord(attempt.id, opportunityId, request.recipientEmail, template);
+    return await deliverAndRecord(attempt.id, { opportunityId, recipientEmail: request.recipientEmail, template, attachment: resume.attachment });
   } catch (error) {
     if (error instanceof SendAlreadyInProgressError) return refuse(409, error.message);
     throw error;
@@ -109,15 +112,28 @@ async function findRateLimitRefusal(): Promise<SendResult | null> {
   return violation ? refuse(429, violation) : null;
 }
 
+/** Reads the resume before anything is claimed, so a missing file refuses the send instead of recording a failure. */
+async function loadAttachmentOrRefusal(): Promise<{ attachment: MailAttachment | null } | { refusal: SendResult }> {
+  try {
+    return { attachment: await loadResumeAttachment() };
+  } catch (error) {
+    if (error instanceof ResumeAttachmentError) return { refusal: refuse(400, error.message) };
+    throw error;
+  }
+}
+
+/** One email ready for Gmail: who it goes to, the saved template and the optional resume. */
+type OutgoingEmail = { opportunityId: string; recipientEmail: string; template: EmailTemplate; attachment: MailAttachment | null };
+
 /**
  * Calls Gmail once (never retried) and stores whatever happened. Only the Gmail
  * call sits inside the try, so a DB error after a confirmed send is never
  * mistaken for a failed send.
  */
-async function deliverAndRecord(attemptId: string, opportunityId: string, recipientEmail: string, template: EmailTemplate): Promise<SendResult> {
+async function deliverAndRecord(attemptId: string, { opportunityId, recipientEmail, template, attachment }: OutgoingEmail): Promise<SendResult> {
   let gmailMessageId: string;
   try {
-    gmailMessageId = await sendGmailMessage(recipientEmail, template.subject, template.body);
+    gmailMessageId = await sendGmailMessage(recipientEmail, template.subject, template.body, attachment);
   } catch (error) {
     const failure = classifySendFailure(error);
     await recordSendFailure(attemptId, opportunityId, recipientEmail, failure);

@@ -1,4 +1,4 @@
-import type { AppSettings, DashboardOverview, EmailTemplate, GmailStatus, HistoryRow, WorkerStatus } from "@/types/api";
+import type { AppSettings, DashboardOverview, EmailTemplate, GmailStatus, HistoryRow, ResumeStatus, WorkerStatus } from "@/types/api";
 import { requestJson, sendJson } from "./http";
 
 /** Browser-side calls for the dashboard, settings, Gmail connection, worker and history. */
@@ -26,6 +26,10 @@ export function saveSettings(settings: AppSettings) {
 
 export function fetchGmailStatus() {
   return requestJson<GmailStatus>("/api/gmail/status");
+}
+
+export function fetchResumeStatus() {
+  return requestJson<ResumeStatus>("/api/resume/status");
 }
 
 export function startGmailConnection() {

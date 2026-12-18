@@ -32,6 +32,12 @@ describe("send rate limits", () => {
     expect(findRateLimitViolation(limits, { sentToday: 1, lastSentAt: new Date(now.getTime() - 31_000) }, now)).toBeNull();
   });
 
+  it("treats a daily cap of 0 as unlimited but still applies the cooldown", () => {
+    const unlimited = { dailySendCap: 0, sendCooldownSeconds: 30 };
+    expect(findRateLimitViolation(unlimited, { sentToday: 500, lastSentAt: null }, now)).toBeNull();
+    expect(findRateLimitViolation(unlimited, { sentToday: 500, lastSentAt: new Date(now.getTime() - 10_000) }, now)).toMatch(/cooldown/);
+  });
+
   it("computes the day boundary in the configured time zone", () => {
     expect(startOfDayInTimeZone(new Date("2026-12-17T20:00:00Z"), "Asia/Kolkata").toISOString()).toBe("2026-12-17T18:30:00.000Z");
     expect(startOfDayInTimeZone(new Date("2026-12-17T03:00:00Z"), "America/New_York").toISOString()).toBe("2026-12-16T05:00:00.000Z");
@@ -49,12 +55,14 @@ describe("review status and send blockers", () => {
     const opportunity = { status: "PENDING_REVIEW", allExtractedEmails: [], sends: [] } as unknown as OpportunityDetail;
     const draft = { recipientEmail: null, category: "NEEDS_REVIEW" } as ReviewDraft;
     const template = { isActive: true, configured: false, unresolvedPlaceholders: ["[YOUR NAME]"] } as EmailTemplate;
-    const blockers = listSendBlockers({ opportunity, draft, template, gmail: { connected: false } as GmailStatus });
+    const resume = { isConfigured: true, fileName: "Resume.pdf", sizeBytes: null, problem: "Resume file not found. Check RESUME_PATH in .env." };
+    const blockers = listSendBlockers({ opportunity, draft, template, gmail: { connected: false } as GmailStatus, resume });
     expect(blockers).toEqual([
       expect.stringMatching(/No email address/),
       expect.stringMatching(/Choose a category/),
       expect.stringMatching(/\[YOUR NAME\]/),
       expect.stringMatching(/Connect Gmail/),
+      expect.stringMatching(/Resume attachment: Resume file not found/),
     ]);
   });
 });

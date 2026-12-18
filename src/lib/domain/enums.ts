@@ -5,7 +5,7 @@
  */
 
 /** Role categories that own an email template and can therefore be sent. */
-export const SENDABLE_CATEGORIES = ["FRONTEND", "FULL_STACK", "BACKEND"] as const;
+export const SENDABLE_CATEGORIES = ["FRONTEND", "FULL_STACK", "BACKEND", "GENAI"] as const;
 export type SendableCategory = (typeof SENDABLE_CATEGORIES)[number];
 
 /** Category used when the classifier cannot decide; a human must choose. */
@@ -45,7 +45,10 @@ export function isSendableCategory(value: string): value is SendableCategory {
   return (SENDABLE_CATEGORIES as readonly string[]).includes(value);
 }
 
+/** Display labels for values that underscores-to-spaces would render badly. */
+const ENUM_LABEL_OVERRIDES: Record<string, string> = { GENAI: "GEN AI" };
+
 /** Turns `FULL_STACK` into `FULL STACK` for display. */
 export function formatEnumLabel(value: string): string {
-  return value.replaceAll("_", " ");
+  return ENUM_LABEL_OVERRIDES[value] ?? value.replaceAll("_", " ");
 }

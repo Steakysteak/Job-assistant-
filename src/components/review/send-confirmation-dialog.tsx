@@ -2,15 +2,18 @@
 
 import { useEffect, useRef } from "react";
 import { AlertTriangle, LoaderCircle, Send } from "lucide-react";
-import type { EmailTemplate } from "@/types/api";
+import { ResumeAttachmentLine } from "@/components/review/resume-attachment-line";
+import type { EmailTemplate, ResumeStatus } from "@/types/api";
 
 /**
- * Final confirmation before Gmail sends. Shows recipient, subject and template,
- * and states that the body goes out exactly as saved. Escape closes it.
+ * Final confirmation before Gmail sends. Shows recipient, subject, template and attachment,
+ * and states that the body goes out exactly as saved. The Send button has focus,
+ * so Enter sends; Escape closes it.
  */
-export function SendConfirmationDialog({ recipientEmail, template, isSending, similarDuplicateWarning, allowSimilarDuplicate, onAllowSimilarDuplicate, onCancel, onConfirm }: {
+export function SendConfirmationDialog({ recipientEmail, template, resume, isSending, similarDuplicateWarning, allowSimilarDuplicate, onAllowSimilarDuplicate, onCancel, onConfirm }: {
   recipientEmail: string;
   template: EmailTemplate;
+  resume: ResumeStatus | null;
   isSending: boolean;
   similarDuplicateWarning: string;
   allowSimilarDuplicate: boolean;
@@ -18,9 +21,9 @@ export function SendConfirmationDialog({ recipientEmail, template, isSending, si
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  const cancelButton = useRef<HTMLButtonElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    cancelButton.current?.focus();
+    confirmButton.current?.focus();
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape" && !isSending) onCancel(); };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
@@ -31,11 +34,12 @@ export function SendConfirmationDialog({ recipientEmail, template, isSending, si
     <div className="modal-backdrop" role="presentation">
       <section className="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-heading">
         <h2 id="confirm-heading">Send this application?</h2>
-        <p>Gmail will send the subject and body exactly as saved in this template. The app does not add or rewrite anything.</p>
+        <p>Gmail will send the subject and body exactly as saved in this template, with the attachment below. The app does not rewrite anything.</p>
         <div className="modal-details">
           <div><strong>To</strong> {recipientEmail}</div>
           <div><strong>Subject</strong> {template.subject}</div>
           <div><strong>Template</strong> {template.name}</div>
+          <ResumeAttachmentLine resume={resume} />
         </div>
         {similarDuplicateWarning && (
           <div className="notice notice-warning">
@@ -47,8 +51,8 @@ export function SendConfirmationDialog({ recipientEmail, template, isSending, si
           </div>
         )}
         <div className="button-row">
-          <button ref={cancelButton} className="button button-secondary" type="button" disabled={isSending} onClick={onCancel}>Cancel</button>
-          <button className="button button-primary" type="button" disabled={isSending || needsDuplicateConsent} onClick={onConfirm}>
+          <button className="button button-secondary" type="button" disabled={isSending} onClick={onCancel}>Cancel</button>
+          <button ref={confirmButton} className="button button-primary" type="button" disabled={isSending || needsDuplicateConsent} onClick={onConfirm}>
             {isSending ? <LoaderCircle className="spin" /> : <Send />}{isSending ? "Sending" : "Send through Gmail"}
           </button>
         </div>
